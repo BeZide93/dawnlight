@@ -96,6 +96,8 @@ namespace dRes_info_c{void offWarpMaterial(J3DModelData* d){assert(d==&data[4]);
 struct J3DFrameCtrl{enum{EMode_NONE=0};};
 struct mDoExt_bckAnm {
     static void* operator new(size_t size){auto* p=::operator new(size);currentHeap->allocations.push_back(p);return p;}
+    // The solid heap owns all animation allocations until teardown.
+    static void operator delete(void*) noexcept{}
     bool init(J3DAnmTransform* a,int,int,float,int,int,bool){return a;}
     void entry(J3DModelData* d,float){d->root.setMtxCalc(this);}
     float getEndFrame(){return 30;}

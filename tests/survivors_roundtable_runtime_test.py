@@ -54,7 +54,9 @@ struct JKRSolidHeap:JKRHeap{
  static JKRSolidHeap* create(unsigned,JKRHeap* parent,bool){auto* p=new JKRSolidHeap;parent->children.push_back(p);return p;}
 };
 struct dBgW:dBgW_Base{
- static void* operator new(size_t n){return JKRHeap::current->alloc(n,32);}
+ static void* operator new(size_t n) noexcept{return JKRHeap::current->alloc(n,32);}
+ // The mock heap releases its blocks together, including failed constructions.
+ static void operator delete(void*) noexcept{}
  bool Set(cBgD_t* p,int,void*){assert(p);return collisionFails;}
 };
 struct dBgWKCol:dBgW_Base{};

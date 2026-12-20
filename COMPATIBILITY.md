@@ -4,6 +4,15 @@ This document describes Dawnlight compatibility fixes for Dusklight forks and
 tested configurations for mods that modify the third item slot, touch controls,
 or the gameplay HUD.
 
+## Dusklight 2.0.4 on Windows x64
+
+The official Windows build starts `cCcS::Set` with a short conditional branch
+that funchook cannot relocate. Dawnlight requires a pre-hook on `cCcS::Move`
+on this build. It processes registered colliders before `CalcArea`, running
+Flurry Rush and the four Survivors callbacks in their original order.
+Targets enabled by these callbacks are added to the native target list if
+space permits. Other builds keep the per-registration hook. Audio is unchanged.
+
 ## Lazy Tweaks startup compatibility
 
 Lazy Tweaks adds fields to Dusklight's internal `UserSettings` structure.

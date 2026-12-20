@@ -1,10 +1,10 @@
     PRE(RosterMFAction,before_dynalfos_action); POST(RosterMFAction,after_dynalfos_action);
     PRE(RosterMF,before_dynalfos_readiness);
-    PRE(RosterTargets,before_roster_targets);
+    if (!uses_queued_colliders()) { PRE(RosterTargets,before_roster_targets); }
     PRE(RosterSFAction,before_stalfos_action); POST(RosterSFAction,after_stalfos_action);
     PRE(RosterSF,before_stalfos_readiness);
-    PRE(RosterTargets,before_elite_attack_scale);
-    PRE(RosterTargets,before_boss_ball_collision);
+    if (!uses_queued_colliders()) { PRE(RosterTargets,before_elite_attack_scale); }
+    if (!uses_queued_colliders()) { PRE(RosterTargets,before_boss_ball_collision); }
     PRE(SurvivorsProcess,before_elite_scale_scope); POST(SurvivorsProcess,after_elite_scale_scope);
     POST(SurvivorsEliteDistance,after_elite_melee_distance);
     PRE(SurvivorsEnemySpeed,before_elite_attack_motion);
@@ -70,7 +70,7 @@
     POST(BossBullboWait,after_bullbo_field_move); POST(BossBullboRun,after_bullbo_field_move);
     PRE(BossBullboRider,before_bullbo_rider);
     PRE(SurvivorsBulblinHit,before_bullbo_rider_damage);
-    PRE(RosterTargets,before_field_boss_targets);
+    if (!uses_queued_colliders()) { PRE(RosterTargets,before_field_boss_targets); }
     PRE(BossGGAction,before_aeralfos_action); POST(BossGGAction,after_aeralfos_action);
     PRE(BossGGFlightAttack,before_aeralfos_air_attack);
     PRE(BossGGMatrix,before_aeralfos_matrix);

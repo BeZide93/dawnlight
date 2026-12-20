@@ -6,6 +6,7 @@ class daAlink_c;
 
 namespace dawnlight {
 
+bool uses_queued_colliders();
 ModResult initialize_bullet_time(ModError* error);
 void mark_manual_jump_started(daAlink_c* link);
 void clear_manual_jump(daAlink_c* link);

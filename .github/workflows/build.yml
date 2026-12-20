@@ -200,9 +200,12 @@ jobs:
           python3 tests/fire_arrow_compat_test.py
           python3 tests/item_combo_routing_test.py
 
-      - name: Test Bullet Time gyro compatibility
+      - name: Test Bullet Time gyro and collision compatibility
         if: matrix.platform == 'linux-x86_64'
-        run: python3 tests/bullet_time_gyro_compat_test.py
+        run: |
+          python3 tests/bullet_time_gyro_compat_test.py
+          c++ -std=c++20 -Wall -Wextra -Werror tests/queued_colliders_test.cpp -o /tmp/queued_colliders_test
+          /tmp/queued_colliders_test
 
       - name: Test magnetic surface aim cameras
         if: matrix.platform == 'linux-x86_64'

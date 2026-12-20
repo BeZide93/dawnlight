@@ -1,5 +1,7 @@
 #include "platform_compat.hpp"
 #include "bullet_time.hpp"
+#include "survivors.hpp"
+#include "queued_colliders.hpp"
 
 #include "aim_hooks.hpp"
 #include "config.hpp"
@@ -86,6 +88,9 @@ DEFINE_HOOK(&fpcMtd_Method, ProcessMethodHook);
 DEFINE_HOOK(&fpcMtd_Execute, ProcessExecuteHook);
 #endif
 DEFINE_HOOK(&cCcS::Set, ColliderSetHook);
+#if defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))
+DEFINE_HOOK(&cCcS::Move, ColliderMoveHook);
+#endif
 DEFINE_HOOK(&daArrow_c::atHitCallBack, ArrowHitHook);
 DEFINE_HOOK(&daAlink_c::allAnimePlay, LinkAllAnimePlayHook);
 DEFINE_HOOK(&daAlink_c::posMove, LinkPosMoveHook);
@@ -1908,6 +1913,21 @@ HookAction before_collider_set(ModContext*, void* args, void*, void*) {
     return HOOK_CONTINUE;
 }
 
+#if defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))
+HookAction before_collision_move(ModContext* ctx, void* args, void*, void*) {
+    auto* server = mods::arg<cCcS*>(args, 0);
+    if (server && server == dComIfG_Ccsp()) {
+        visit_queued_colliders(*server, [&](cCcD_Obj* object) {
+            // Same argument layout and order as the native Set pre-hooks.
+            void* setArgs[]{&server, &object};
+            before_collider_set(ctx, setArgs, nullptr, nullptr);
+            apply_survivors_colliders(ctx, setArgs);
+        });
+    }
+    return HOOK_CONTINUE;
+}
+#endif
+
 HookAction before_link_damage_action(ModContext*, void* args, void* retval, void*) {
     auto* link = mods::arg<daAlink_c*>(args, 0);
     if (!s_flurryRushActive || link == nullptr || link != s_flurryRushOwner) {
@@ -2154,6 +2174,14 @@ float enemy_slow_motion_scale(fopAc_ac_c* actor) {
         ? s_enemySlowMotion.time_scale() : 1.0f;
 }
 
+bool uses_queued_colliders() {
+#if defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))
+    return svc_host && is_windows_collision_build(svc_host->version);
+#else
+    return false;
+#endif
+}
+
 ModResult initialize_bullet_time(ModError* error) {
     ModResult result = initialize_enemy_slow_motion();
     if (result == MOD_OK) {
@@ -2199,7 +2227,16 @@ ModResult initialize_bullet_time(ModError* error) {
 #endif
     }
     if (result == MOD_OK) {
-        result = mods::hook::add_pre<ColliderSetHook>(svc_hook, before_collider_set);
+#if defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))
+        if (uses_queued_colliders()) {
+            result = mods::hook::add_pre<ColliderMoveHook>(svc_hook, before_collision_move);
+            if (result != MOD_OK)
+                return mods::set_error(error, result, "failed to install Dawnlight cCcS::Move collision hook");
+        } else
+#endif
+        {
+            result = mods::hook::add_pre<ColliderSetHook>(svc_hook, before_collider_set);
+        }
     }
     if (result == MOD_OK) {
         result = mods::hook::add_pre<ArrowHitHook>(svc_hook, before_arrow_hit);

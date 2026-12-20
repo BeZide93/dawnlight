@@ -1878,6 +1878,13 @@ void survivors_open_talents() {
     s_hubMenu=HubMenu::Talents;open_window();
 }
 bool survivors_active() { return s_active; }
+void apply_survivors_colliders(ModContext* ctx, void* setArgs) {
+    if (!s_active || !in_arena()) return;
+    before_roster_targets(ctx, setArgs, nullptr, nullptr);
+    before_elite_attack_scale(ctx, setArgs, nullptr, nullptr);
+    before_boss_ball_collision(ctx, setArgs, nullptr, nullptr);
+    before_field_boss_targets(ctx, setArgs, nullptr, nullptr);
+}
 bool survivors_switch_attack_lock() {
     return s_run.phase==Phase::Running && s_run.options.switch_attack_lock && playable();
 }

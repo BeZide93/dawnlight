@@ -39,6 +39,8 @@ int initialize_midna_dialog(){return init(3,nullptr);}
 int initialize_hub_zelda(){return init(7,nullptr);}
 void initialize_menu_handoff(){}
 // Optional shadow registration/fallback is exercised by survivors_shadow_budget_test.py.
+bool queued=false;
+bool uses_queued_colliders(){return queued;}
 void initialize_shadow_budget(){}
 constexpr int activated=0,deactivated=0,loaded=0,new_save=0,reset=0,play_survivors=1;
 constexpr const char* kMode="survivors";
@@ -57,6 +59,12 @@ int main(){
  ModError error;assert(initialize_survivors(&error)==MOD_OK&&s_registered&&registrations==1);
  assert(s_enemyArchivesAvailable&&!warnings);
  const auto expected=attempted;
+ queued=true;calls=registrations=0;attempted.clear();s_registered=false;
+ assert(initialize_survivors(&error)==MOD_OK&&s_registered&&registrations==1);
+ std::vector<std::string> withoutSet;
+ for(const auto& hook:expected)if(hook!="RosterTargets")withoutSet.push_back(hook);
+ assert(expected.size()==withoutSet.size()+4&&attempted==withoutSet);
+ queued=false;
  assert(expected.front()=="SurvivorsArchiveReady");
  for(unsigned i=1;i<=expected.size();++i){
   failAt=i;calls=registrations=0;attempted.clear();s_registered=false;error={};

@@ -4,7 +4,12 @@
 #if DAWNLIGHT_FREEZE_DIAGNOSTICS
 #include "survivors_freeze_diagnostics.hpp"
 namespace dawnlight::freeze_diag {
-inline void Scope::begin(){}
+inline void Scope::begin(){
+    // These fixtures deliberately omit the reporter, clock and generation tracking.
+    (void)metric_;
+    (void)start_;
+    (void)generation_;
+}
 inline void Scope::finish(){}
 inline void cache(CacheEvent){}
 inline void rejected_contact(bool){}

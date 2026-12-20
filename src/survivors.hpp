@@ -8,6 +8,7 @@ ModResult initialize_survivors(ModError* error);
 void update_survivors();
 void shutdown_survivors();
 bool survivors_active();
+void apply_survivors_colliders(ModContext*, void* setArgs);
 bool survivors_switch_attack_lock();
 bool survivors_mobility_override(ModeSetting setting, int64_t& value);
 float survivors_sprint_multiplier();

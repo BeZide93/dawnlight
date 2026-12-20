@@ -45,6 +45,8 @@ struct JKRExpHeap:JKRHeap {
  void destroy(){assert(current!=this);--heaps;delete this;}
 };
 struct HeapObject {
+ // Objects occupy slices of the mock heap backing buffer.
+ static void operator delete(void*) noexcept{}
  static void* operator new(size_t n){
   assert(JKRHeap::current!=JKRHeap::getRootHeap());
   return static_cast<JKRExpHeap*>(JKRHeap::current)->alloc(n,32);

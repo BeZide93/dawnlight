@@ -1,5 +1,8 @@
 #include "survivors_freeze_diagnostics.hpp"
 #include "survivors_performance.hpp"
+#ifdef DAWNLIGHT_VERTEX_PROBE
+#include "vertex_probe.hpp"
+#endif
 #include "survivors.hpp"
 #include "touch_buttons.hpp"
 #include "bow_modes.hpp"
@@ -193,6 +196,9 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
     dawnlight::freeze_diag::initialize(dawnlight::survivors_performance_logs_enabled());
     dawnlight::survivor_perf::set_diagnostics(dawnlight::freeze_diag::enabled);
 #endif
+#ifdef DAWNLIGHT_VERTEX_PROBE
+    dawnlight::vertex_probe::start();
+#endif
     svc_log->info(mod_ctx, "Dawnlight portable feature pack initialized");
     return MOD_OK;
 }
@@ -209,6 +215,9 @@ MOD_EXPORT ModResult mod_update(ModError* error) {
     dawnlight::update_cave_randomizer();
     dawnlight::update_new_save_modes();
     dawnlight::update_survivors();
+#ifdef DAWNLIGHT_VERTEX_PROBE
+    dawnlight::vertex_probe::tick(dawnlight::survivors_arena_active());
+#endif
     dawnlight::update_progression();
     dawnlight::update_collection_dual_wield();
     dawnlight::bullet_time_tick();
@@ -219,6 +228,9 @@ MOD_EXPORT ModResult mod_update(ModError* error) {
 }
 
 MOD_EXPORT ModResult mod_shutdown(ModError*) {
+#ifdef DAWNLIGHT_VERTEX_PROBE
+    dawnlight::vertex_probe::stop();
+#endif
 #if DAWNLIGHT_FREEZE_DIAGNOSTICS
     dawnlight::freeze_diag::shutdown();
 #endif

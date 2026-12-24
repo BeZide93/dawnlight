@@ -221,3 +221,14 @@ if(DAWNLIGHT_FREEZE_DIAGNOSTICS)
         DAWNLIGHT_DIAGNOSTIC_REVISION="${DAWNLIGHT_DIAGNOSTIC_REVISION}"
         DAWNLIGHT_DIAGNOSTIC_BUILD="${DAWNLIGHT_DIAGNOSTIC_BUILD}")
 endif()
+
+# Only the diagnostic branch opts in automatically. Main, tags and local builds stay off.
+option(DAWNLIGHT_VERTEX_PROBE "Measure Android Aurora frame boundaries" OFF)
+if(ANDROID AND CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
+    if(DAWNLIGHT_VERTEX_PROBE OR "$ENV{GITHUB_HEAD_REF}" STREQUAL "diagnose-android-vertex"
+            OR "$ENV{GITHUB_REF}" STREQUAL "refs/heads/diagnose-android-vertex")
+        target_sources(dawnlight_mod PRIVATE src/vertex_probe.cpp)
+        target_compile_definitions(dawnlight_mod PRIVATE DAWNLIGHT_VERTEX_PROBE=1)
+        message(STATUS "Dawnlight Android vertex probe enabled")
+    endif()
+endif()

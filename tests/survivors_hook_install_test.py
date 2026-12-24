@@ -42,6 +42,7 @@ void initialize_menu_handoff(){}
 bool queued=false;
 bool uses_queued_colliders(){return queued;}
 void initialize_shadow_budget(){}
+void initialize_enemy_arrow_visuals(){}
 constexpr int activated=0,deactivated=0,loaded=0,new_save=0,reset=0,play_survivors=1;
 constexpr const char* kMode="survivors";
 struct GameModeDesc{unsigned struct_size;const char* game_mode_id;const char* full_name;const char* save_name;void* user_data;
